@@ -14,7 +14,7 @@ const geocode = (address, callback) => {
 const geocode = 'https://api.mapbox.com/geocoding/v5/mapbox.places/' + address + '.json?access_token=pk.eyJ1IjoidHdlbmVib2FoIiwiYSI6ImNqc3JqcXp1aTFqZ3I0NHN6eWx1emJxYTEifQ.WsB6CDI8nv3ge21eTNYv-A';
 request({url:geocode, json:true}, (error, response) => {
   if(error) {
-    callback('Unable to connect to location services!', undefined);
+    callback('Unable to connect to location services!', undefined); >  This means we are calling the first arguement which is error. This is very important
   }else if(response.body.features.length === 0) {
     callback('Unable to find location. Try another search', undefined)
   }else {
