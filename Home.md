@@ -38,4 +38,25 @@ geocode('kumasi ghana', (error, data) => {
      console.log('Data', data);
 })
 ```
-_Here you can see that the error arguement inside this function represent the outcome from our main function and the data also represent the the response in the main function_
+_Here you can see that the error arguement inside this function represent the outcome from our main function and the data also represent the response in the main function_
+
+# Callback chaining
+This project is determining weather condition in a location. In this i use two api, one Api determines the weather condition thus darksky forcast. This require the user to enter it's location latitude and longitude to be able to access their data but not all users know their latitude and longitude so i use another Api call mapbox , This accept a user location name and convert it into latitude so in this i have to use callback chaining
+
+```javscript
+geocode('Tafo kumasi', (error, data)=>{
+  if(error) {
+    return console.log(error)
+  }
+
+  forcast(data.latitude, data.longitude, (error, forcastData) =>{
+   console.log(data.location);
+   console.log(forcastData)
+  })
+});
+
+```
+## Explanation
+In the above code i have two functions thus geocode and forcast. The geocode is the api call to mapbox to convert user location to latitude and longitude. Since the forcast function too need these geocode will pass these to forcast to fetch for weather. All the two functions has been already defined. 
+
+The geocode arguement (error, data) has already been difined. The error represent error and the data represent the success so to use these you just call them
