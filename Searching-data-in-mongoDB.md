@@ -31,6 +31,13 @@ MongoClient.connect(connectionURL, {useNewUrlParser: true}, (error, client) => {
 ```
 
 # Using find()
+
+   * This returns all data that meet the search criteria
+   * It doesn't accept a callback function but rather it returns what is call cursor.
+   * Cursor points to the data that meet it criteria.
+   * find returns  an array. This means we can manipulate in a many ways
+   * We use toArray to convert our cursor
+   * toArray accept callback function
 ```javascript
 //CRUD
 const mongodb = require('mongodb');
@@ -44,15 +51,6 @@ MongoClient.connect(connectionURL, {useNewUrlParser: true}, (error, client) => {
    if(error) {
      return  console.log('Unable to connect to database')
    }
-  
-
-   # Using find()
-   * This returns all data that meet the search criteria
-   * It doesn't accept a callback function but rather it returns what is call cursor.
-   * Cursor points to the data that meet it criteria.
-   * find returns  an array. This means we can manipulate in a many ways
-   * We use toArray to convert our cursor
-   * toArray accept callback function
 
    const db = client.db(databaseName)
 
