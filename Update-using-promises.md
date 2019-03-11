@@ -69,3 +69,36 @@ MongoClient.connect(connectionURL, {useNewUrlParser: true}, (error, client) => {
   })
 });
 ```
+# Update using UpdateMany()
+
+```javascript
+//CRUD
+// const mongodb = require('mongodb');
+// const MongoClient = mongodb.MongoClient
+
+//using destructure
+const {MongoClient, ObjectID} = require('mongodb');
+
+//connecting
+const connectionURL = 'mongodb://127.0.0.1:27017'
+const databaseName = 'task-manager';
+
+MongoClient.connect(connectionURL, {useNewUrlParser: true}, (error, client) => {
+   if(error) {
+     return  console.log('Unable to connect to database')
+   }
+
+  //using updateMany
+  db.collection('tasks').updateMany({
+    completed: false
+  },{
+    $set: {
+      completed: true
+    }
+  }).then((results) => {
+    console.log(results.modifiedCount)
+  }).catch((error)=>{
+    console.log(error)
+  })
+});
+```
