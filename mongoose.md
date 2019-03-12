@@ -30,7 +30,7 @@
      console.log('Error', error)
  })
 ```
-## Example 3
+## Example 2
 ```javascript
  const mongoose = require('mongoose')
 
