@@ -227,3 +227,29 @@ task.save().then((task) => {
 //     console.log(error)
 // })
 ```
+
+# EXAMPLE 3
+```javascript
+const Task = mongoose.model('task', {
+    description: {
+        type: String,
+        trim: true,
+        required:true
+    },
+    completed: {
+        type: Boolean,
+        default: false
+    }
+})
+
+const task =  new Task ({
+    description: 'Eat    Dinner',
+     completed: true
+})
+
+task.save().then((task) => {
+    console.log(task)
+}).catch((error) => {
+    console.log(error)
+})
+```
