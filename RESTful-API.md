@@ -16,7 +16,7 @@ app.listen(port, () => {
     console.log('Server is runing on port ' + port)
 })
 ```
-## Sending data to a server (POST) from postman
+## Sending data to a server (POST) from postman-> Creating a user
 ```javascript
 const express = require('express');
 require('./db/mongoose');
