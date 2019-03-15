@@ -14,3 +14,21 @@ const User = require('../src/models//user')
      console.log(e)
  })
 ```
+# Update using async await
+```javascript
+//Using async await
+//Both id and age are asynchronous
+
+const updateAgeCount = async (id, age) => {
+    const user = await User.findByIdAndUpdate(id, {age:age});
+    const count = await User.countDocuments({age:age});
+    return count
+   }
+
+   //Calling the function
+   updateAgeCount('5c879a0ae09bb503fbf3a0f8', 2).then((count) => {
+       console.log(count)
+   }).catch((e) => {
+       console.log(e)
+   })
+```
