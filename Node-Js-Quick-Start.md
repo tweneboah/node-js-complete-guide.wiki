@@ -112,3 +112,43 @@ app.post('/posts', (req, res) => {
 
 ## Database Association
 
+This is the process of linking models/entities together, for example users and Posts.
+Types of association
+
+* One to many [Users and Post]
+* Many to one
+* Many to many [students and courses]
+
+## Types of Database association in MongoDB
+
+1. Embeded Association
+2. Reference Method
+
+# Embeded Method
+
+## Steps
+1. Create the models
+
+## Post model
+```javascript
+
+const postSchema = new mongoose.Schema({
+    title: String,
+    text: String
+
+});
+const Post = mongoose.model('Post', postSchema);
+
+```
+
+## Users model
+```javascript
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    posts: [postSchema]
+});
+const User = mongoose.model('User', userSchema);
+
+
+```
