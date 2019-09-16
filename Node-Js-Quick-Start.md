@@ -110,3 +110,5 @@ app.post('/posts', (req, res) => {
 
 ```
 
+## Database Association
+
