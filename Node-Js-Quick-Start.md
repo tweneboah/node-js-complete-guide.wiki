@@ -19,8 +19,21 @@ app.listen(PORT,() => {
 });
 ```
 
-## Connecting to mongoDB
 
+
+# Using dev-blog-v2
+## Making a post Request
+
+At this point we have to make a post request to server to save it into database
+## Steps:
+* Connect to mongoDb
+* Create a model for the post
+* Create a route that will get the form
+* Create a route to make the post request logic
+* Create a form to make the post request
+
+
+## Connecting to mongoDB
 ```javascript
   const DB_URL = process.env.DATABASE_URL || 'mongodb://localhost/Dev-Blog'
 
@@ -33,3 +46,99 @@ app.listen(PORT,() => {
     .then(() => console.log("DB Connected successfully.."));
 
 ```
+
+## Post Model
+
+```javascript
+const mongoose = require('mongoose');
+
+const postSchema = new mongoose.Schema({
+    title: String,
+    description: String
+});
+
+module.exports = mongoose.model('Post', postSchema);
+
+```
+
+## Get post request form
+
+* _res.render_ will display the form
+```javascript
+app.get('/posts/new', (req, res) => {
+    res.render('posts/createPost.ejs')
+})
+
+```
+
+## Post Request Logic
+
+* Before making a post request we need to know these
+1. You have to configure express to accept data from a form by using a middleware call body-parser
+2. The name attribute on the form is what express can use to grab the data from the form
+3. Require the Post model
+
+### Code demo
+
+```javascript
+const express = require('express');
+const bodyParser = require('body-parser');
+const mongoose = require('mongoose');
+const Post = require('./models/Post');
+const app = express();
+
+
+
+ 
+// DB CONNECTION
+  const DB_URL = process.env.DATABASE_URL || 'mongodb://localhost/Dev-Blog'
+
+  mongoose.connect( DB_URL, {
+    useNewUrlParser: true,
+    useCreateIndex: true,
+    useFindAndModify: false,
+    useUnifiedTopology:true
+    })
+    .then(() => console.log("DB Connected successfully.."));
+
+    //MIDDLEWARE
+
+app.use(bodyParser.urlencoded({extended: true}));
+
+//ROUTES
+app.get('/', (req, res) => {
+    res.send('App')
+})
+
+
+
+
+//1.GET the form
+app.get('/posts/new', (req, res) => {
+    res.render('posts/createPost')
+})
+
+//POST LOGIC
+app.post('/posts', (req, res) => {
+    //Values from the form
+    let title = req.body.title;
+    let description = req.body.description;
+    const newPost = {title: title, description: description};
+    Post.create(newPost, (err, newlyCreatedPost) => {
+        if(err){
+            console.log(err)
+        }else{
+            res.send(newlyCreatedPost)
+        }
+    })
+
+})
+
+
+//SERVER
+const PORT = process.env.PORT || 3000
+app.listen(PORT,() => {
+    console.log(`The Server is runing on port ${PORT}`)
+});
+```
+
