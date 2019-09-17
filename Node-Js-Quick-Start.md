@@ -158,5 +158,35 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
+```
+* Before a user can create a post and associate the post to that particular user, we have to first create a user and then when creating the  post we will find that user and attach the post to that user
+
+## Creating a sample
+```javascript
+
+const newUser = new User({
+    email: "hermione@hogwarts.edu",
+    name: "Hermione Granger"
+});
+
+//Saving the user
+newUser.save();
 
 ```
+
+## Creating a post and associate that post to the user
+
+* First find the user either by ID, email or id
+
+```javascript
+User.findOne({email: "hermione@hogwarts.edu"}, function(err, user){
+    if(err){
+        console.log(err);
+    } else {
+       console.log(user)
+    }
+});
+```
+* This user we have found above represent a copy of our model.
+* If you have a look at our model we have a property of post attach to it and that post property represent the post model `posts: [postSchema]`
+* Because of that we can 
