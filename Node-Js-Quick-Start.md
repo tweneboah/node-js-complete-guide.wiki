@@ -275,7 +275,50 @@ User.findOne({email: 'atom'}, (err, userWithPost) => {
 
 * The only difference between embed and reference is that embed store all the fields in to the user's post array while reference only store the ids.
 
-* For Embed method you have to find the user first and then you push the post data into it's but for reference method you have to create the post after creating the post, don't save it and then you search for a user and then you push the post created into it and then you save the user
 
-* So because of that when fetching a user with it's post unless you use ``populate()`` which takes the field you want to attach to the user which in our case is the post and lastly you use ```excec()``` which takes a function to run to display the user with their post
 
+* When fetching a user with it's post unless you use ``populate()`` which takes the field you want to attach to the user which in our case is the post and lastly you use ```excec()``` which takes a function to run to display the user with their post
+
+## Post Model
+
+```javascript
+const postSchema = new mongoose.Schema({
+    title: String,
+    text: String
+
+ });
+```
+
+## Uer Model
+
+```javascript
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    posts: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Post'
+        }
+    ]
+});
+const User = mongoose.model('User', userSchema);
+```
+## creating a post which belong to that user
+
+* First we will create a user and then we will search the user either by email and then we attach the post to that user
+
+### Creating a user
+
+```javascript
+ //Creating a user
+ const newUser = new User({
+     email: "atom",
+     name: "Emmanuel"
+  });
+
+newUser.save((err, user) => {
+    console.log(user)
+});
+
+``
