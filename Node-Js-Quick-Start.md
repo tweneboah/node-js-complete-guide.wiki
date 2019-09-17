@@ -125,6 +125,14 @@ Types of association
 2. Reference Method
 
 # Embeded Method
+* For embeded method let's say you want a user to create a more post, all what you will do is you define a property in the users model say posts and it's type wwill be an array where you will embed the postSchema in to it 
+```javascript
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    posts: [postSchema]
+});
+```
 
 ## Steps
 1. Create the models
