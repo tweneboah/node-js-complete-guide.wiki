@@ -321,4 +321,55 @@ newUser.save((err, user) => {
     console.log(user)
 });
 
-``
+```
+
+## Creating post and associate it to the user
+
+```javascript
+
+Post.create({
+    title: 'Worked',
+    text: 'WOOOOOW'
+}, (err, postCreated) => {
+    if(err){
+        console.log(err)
+    }else {
+        //Find the user
+        User.findOne({email: 'atom'}, (err, foundUser) => {
+            if(err){
+                console.log(err)
+            }else{
+                //Push the post into user's post array
+                foundUser.posts.push(postCreated);
+                //save the user and it will save the post
+                foundUser.save((err, postCreatedWitUser) => {
+                    if(err){
+                        console.log(err)
+                    }else {
+                        console.log(postCreatedWitUser)
+                    }
+                })
+            }
+        })
+    }
+})
+```
+
+## fetching post for a particular user
+
+User.findOne({email: 'atom'}, (err, foundUser) => {
+    if(err){
+        console.log(err)
+    }else {
+        //The post here is what represent our post in the user's model
+        foundUser.populate('posts').execPopulate((err, user) => {
+            if(err){
+                console.log(err)
+            }else {
+                console.log(user)
+            }
+        })
+    }
+});
+
+```
