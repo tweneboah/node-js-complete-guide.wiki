@@ -201,6 +201,7 @@ User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
         // console.log(err);
     } else {
         foundUser.posts.push({
+            //We can get the values from a form like req.body.title etc
             title: "3 Things I really hate",
             text: "Voldemort.  Voldemort. Voldemort"
         });
