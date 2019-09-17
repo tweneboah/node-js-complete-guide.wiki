@@ -179,14 +179,38 @@ newUser.save();
 * First find the user either by ID, email or id
 
 ```javascript
-User.findOne({email: "hermione@hogwarts.edu"}, function(err, user){
+User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
     if(err){
         console.log(err);
     } else {
-       console.log(user)
+       console.log(foundUser)
     }
 });
 ```
 * This user we have found above represent a copy of our model.
 * If you have a look at our model we have a property of post attach to it and that post property represent the post model `posts: [postSchema]`
-* Because of that we can 
+* Because of that we can pull some property of the model like this `foundUser.posts`, this proprty must be defined in the user's model
+* Next we can push any items into that object like this ``foundUser.posts.push({title: 'Node JS, text: 'complete nodejs'})``
+* Next we have to save that user.
+
+## code
+```javascript
+//Creating a post and associate it to user
+User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
+    if(err){
+        // console.log(err);
+    } else {
+        foundUser.posts.push({
+            title: "3 Things I really hate",
+            text: "Voldemort.  Voldemort. Voldemort"
+        });
+        foundUser.save(function(err, userWithPost){
+            if(err){
+                console.log(err);
+            } else {
+                console.log(userWithPost);
+            }
+        });
+    }
+});
+``
