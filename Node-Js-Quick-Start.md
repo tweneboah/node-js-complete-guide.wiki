@@ -213,8 +213,10 @@ User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
         });
     }
 });
-``
+```
+
 ## Displaying the user with it associated post
+
 ```javascript
 User.findOne({email: 'atom@gmail.com'}, (err, userWithPost) => {
     if(err){
