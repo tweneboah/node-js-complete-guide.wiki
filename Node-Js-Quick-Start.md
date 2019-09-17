@@ -357,6 +357,8 @@ Post.create({
 
 ## fetching post for a particular user
 
+```javascript
+
 User.findOne({email: 'atom'}, (err, foundUser) => {
     if(err){
         console.log(err)
