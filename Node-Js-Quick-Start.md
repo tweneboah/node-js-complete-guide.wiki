@@ -193,37 +193,89 @@ User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
 * Next we can push any items into that object like this ``foundUser.posts.push({title: 'Node JS, text: 'complete nodejs'})``
 * Next we have to save that user.
 
-## code
+## Method 1: finding the user and then create the post
+
+* For this style of creating notes posts for the user, the post we are creating won't get save into the post model but it will save into the user post array
+
 ```javascript
-//Creating a post and associate it to user
-User.findOne({email: "hermione@hogwarts.edu"}, function(err, foundUser){
+
+User.findOne({email:'atom'}, (err, user) => {
     if(err){
-        // console.log(err);
-    } else {
-        foundUser.posts.push({
-            //We can get the values from a form like req.body.title etc
-            title: "3 Things I really hate",
-            text: "Voldemort.  Voldemort. Voldemort"
-        });
-        foundUser.save(function(err, userWithPost){
-            if(err){
-                console.log(err);
-            } else {
-                console.log(userWithPost);
-            }
-        });
+        console.log(err)
+    }else{
+       user.posts.push({
+     //We can create field in our model and push any item into it
+        title: "3 Things I really hate9999",
+         text: "Voldemort.  Voldemort. Voldemort999"
+        
+       }, (err, data) => {
+           if(err){
+               console.log(err)
+           }else{
+            user.save((err, userWithPost) => {
+                if(err){
+                    console.log(err)
+                }else {
+                    userWithPost.save();
+                    console.log(userWithPost)
+                }
+            })
+           }
+       })
+
     }
 });
+
 ```
 
-## Displaying the user with it associated post
+## Method 2: Create a post and then find a user.
+
+* We will create the post, then we find the user and then we push the post created into the user founded and then we save it and this will save the post and the user as well
 
 ```javascript
-User.findOne({email: 'atom@gmail.com'}, (err, userWithPost) => {
+Post.create({
+    title: "How to cook the best burger pt. 4BBBBB",
+    text: "AKLSJDLAKSJDBBBBB"
+  }, function(err, post){
+      User.findOne({email: "atom"}, function(err, foundUser){
+          if(err){
+              console.log(err);
+          } else {
+              foundUser.posts.push(post);
+              foundUser.save(function(err, data){
+                  if(err){
+                      console.log(err);
+                  } else {
+                      
+                      console.log(data);
+                  }
+              });
+          }
+      });
+  });
+```
+
+## fetching a user with it's post
+
+```javascript
+User.findOne({email: 'atom'}, (err, userWithPost) => {
     if(err){
         console.log(err)
     }else {
         console.log('User with Post', userWithPost)
     }
 })
+
 ```
+
+
+***
+
+# Reference method
+
+* The only difference between embed and reference is that embed store all the fields in to the user's post array while reference only store the ids.
+
+* For Embed method you have to find the user first and then you push the post data into it's but for reference method you have to create the post after creating the post, don't save it and then you search for a user and then you push the post created into it and then you save the user
+
+* So because of that when fetching a user with it's post unless you use ``populate()`` which takes the field you want to attach to the user which in our case is the post and lastly you use ```excec()``` which takes a function to run to display the user with their post
+
