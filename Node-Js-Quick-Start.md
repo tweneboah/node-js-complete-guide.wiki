@@ -459,4 +459,18 @@ app.post('/posts', (req, res) => {
 
 ```
 
+## Fetching data for a particular with his/her posts
+
+```javascript
+ //Fetching Data for a particular user
+app.get('/users/:id', (req, res) => {
+    User.findById(req.params.id).populate('posts').exec((err, userWithPost) => {
+        if(err){
+            console.log(err)
+        }else {
+            res.send(userWithPost)
+        }
+    })
+})
+```
 
