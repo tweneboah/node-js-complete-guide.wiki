@@ -262,11 +262,11 @@ Post.create({
 app.post('/posts', (req, res) => {
     //Values from the form
       const title = req.body.title;
-      const description = req.body.description;
+      const text = req.body.text;
       //build the values as object
       const newPost = {
           title: title,
-          description: description
+          text: text
       } 
       //Create the post
       Post.create(newPost, (err, post) => {
@@ -416,3 +416,47 @@ User.findOne({email: 'atom'}, (err, foundUser) => {
 });
 
 ```
+
+## Using a form and Route to create a post and associate it this user
+
+```javascript
+//POST LOGIC
+app.post('/posts', (req, res) => {
+    //Values from the form
+      const title = req.body.title;
+      const text = req.body.text;
+      //build the values as object
+      const newPost = {
+          title: title,
+          text: text
+      } 
+      //Create the post
+      Post.create(newPost, (err, post) => {
+          if(err){
+              console.log(err)
+          }else {
+              User.findOne({email: '80@gmail.com'}, (err, user) => {
+                  if(err){
+                      console.log(err)
+                  }else {
+                      //Push post into this user's array
+                      user.posts.push(post)
+                      //Save it
+                      user.save((err, userWithPost) => {
+                          if(err){
+                              console.log(err)
+                          }else {
+                              res.send(userWithPost)
+                              console.log(userWithPost);
+                          }
+                      })
+                  }
+              })
+          }
+      })
+
+    })
+
+```
+
+
