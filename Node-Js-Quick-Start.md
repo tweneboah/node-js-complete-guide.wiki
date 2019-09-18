@@ -230,7 +230,7 @@ User.findOne({email:'atom'}, (err, user) => {
 
 ## Method 2: Create a post and then find a user.
 
-* We will create the post, then we find the user and then we push the post created into the user founded and then we save it and this will save the post and the user as well
+* We will create the post, then we find the user and then we push the post created into the user founded at this post the post has already get save into it's original post and then we push the post into the user's post and then we re-save the user
 
 ```javascript
 Post.create({
