@@ -110,7 +110,7 @@ app.post('/posts', (req, res) => {
 
 ```
 
-## Database Association
+# Database Association
 
 This is the process of linking models/entities together, for example users and Posts.
 Types of association
@@ -255,6 +255,47 @@ Post.create({
   });
 ```
 
+## Using a form, route to create a post and associate it to the user
+
+```javascript
+//POST LOGIC
+app.post('/posts', (req, res) => {
+    //Values from the form
+      const title = req.body.title;
+      const description = req.body.description;
+      //build the values as object
+      const newPost = {
+          title: title,
+          description: description
+      } 
+      //Create the post
+      Post.create(newPost, (err, post) => {
+          if(err){
+              console.log(err)
+          }else {
+              User.findOne({email: '80@gmail.com'}, (err, user) => {
+                  if(err){
+                      console.log(err)
+                  }else {
+                      //Push post into this user's array
+                      user.posts.push(post)
+                      //Save it
+                      user.save((err, userWithPost) => {
+                          if(err){
+                              console.log(err)
+                          }else {
+                              res.send(userWithPost)
+                              console.log(userWithPost);
+                          }
+                      })
+                  }
+              })
+          }
+      })
+
+    })
+
+```
 ## fetching a user with it's post
 
 ```javascript
