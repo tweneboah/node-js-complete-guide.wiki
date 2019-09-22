@@ -843,4 +843,175 @@ router.put('/posts/update/:id', (req, res) => {
 })
 ```
 
+# Authentication
+
+* This is where we will protect certain route from unauthenticated users
+* We will use passport-local-mongoose
+
+## Installation and configuration
+
+* On the main file app.js
+
+```javascript
+const passport = require('passport');
+const LocalStrategy = require('passport-local');
+
+//Passport Configuration
+app.use(require('express-session')({
+    secret: 'Am an advance node developer',
+    resave: false,
+    saveUninitialized: false
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use( new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+```
+
+## Register a user using passport
+* Require passport-local-mongoose
+* Plugin the user model with passport-local-mongoose
+* Remember that passport will automatically create the username and password field for us
+
+
+
+```javascript
+const mongoose = require('mongoose');
+const PassportLocalMongoose = require('passport-local-mongoose');
+
+const userSchema = new mongoose.Schema({
+    //Passport will create username and passport field automaticallly for us
+    password: String,
+    email: String,
+    firstname: String,
+    posts: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Post'
+        }
+    ] 
+});
+
+userSchema.plugin(PassportLocalMongoose);
+
+module.exports = mongoose.model('User', userSchema);
+```
+## Create a registration form
+
+```javascript
+  <form action='/users' method='POST' id="signup-form" class="signup-form">
+            <h2 class="form-title">Register</h2>
+
+              <div class="form-group">
+                  <input type="text" class="form-input" name="username" id="name" placeholder="Username"/>
+               </div>
+
+                <div class="form-group">
+                   <input type="text" class="form-input" name="password" id="name" placeholder="Password"/>
+                 </div>
+                 <div class="form-group">
+                   <input type="text" class="form-input" name="firstname" id="name" placeholder="Firstname"/>
+                   </div>
+
+                  <div class="form-group">
+                  <input type="email" class="form-input" name="email" id="password" placeholder="Description"/>
+                        </div>
+
+                 <div class="form-group">
+                     <input type="submit" name="submit" id="submit" class="form-submit" value="Register"/>
+                    </div> 
+                        
+                    </form>
+               ```
+
+## Create a route to display the registration form
+
+```javascript
+//1. Get the form
+router.get('/users/register/new', (req, res) => {
+    res.render('users/register.ejs')
+});
+
+```
+
+## Create the registration Logic
+
+* Remember that when registering a user, we don't save their password into the database but we rather save the hash one
+
+```javascript
+router.post('/users', (req, res) => {
+    //let newUser = new User({username: req.body.username});
+    //eval(require('locus'))
+    //req.body contains all the data from the form. We can save the password in our DB incase someone loose his password we can check since we don't have password reset features
+  
+ //This does not include password
+  
+    let firstname = req.body.firstname;
+    let email = req.body.email;
+    //These fields are from passport
+    let username = req.body.username;
+    let password = req.body.password
+
+    //Build an object for these fields
+    const newUser = {
+        firstname: firstname,
+        email: email,
+        username: username,
+       
+    }
+  
+    //NOTE THE WHOLE OF newUser contains the user model
+    User.register(newUser, password, (err, user) => {
+      
+      console.log('New user created', newUser)
+        if(err){
+            console.log('Registration Error', err.message);
+            return res.render('/users/register/new')
+        }else {
+          console.log(user)
+            passport.authenticate('local')(req, res, () =>{
+               res.redirect('/posts')
+            });
+        }
+    })
+  })
+```
+
+# Login
+
+## Get the login form
+
+```javascript
+//Login form
+router.get('/users/login/new', (req, res) => {
+    res.render('users/login.ejs')
+  })
+
+```
+# Login logic
+
+```javascript
+  //Login logic
+  router.post('/users/login',passport.authenticate('local', {
+    successRedirect: '/posts',
+    failureRedirect: '/'
+  }) , (req, res) => {
+    
+  });
+  
+
+# Logout
+
+```javascript
+  //logout route
+  
+  router.get('/users/logout', (req, res) => {
+    req.logout();
+    res.redirect('/')
+  })
+
+```
+
 
