@@ -474,7 +474,7 @@ app.get('/users/:id', (req, res) => {
 })
 ```
 
-# Creating Post with Comments using real-life application- use dev-blog-v8 repo for reference.
+# Creating Post with Comments using real-life application- use dev-blog-v9 repo for reference.
 
 ## Steps:
 
