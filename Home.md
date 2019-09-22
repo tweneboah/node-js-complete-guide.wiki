@@ -773,3 +773,74 @@ router.delete('/posts/:id', (req, res) => {
         <button>Delete</button>
     </form>
 ```
+
+# Making Update Request use dev-blog-v11 repo
+
+* Configure the browser to accept PUT request as we did above
+* Create a separate route for the edit form. Here you need to add a value attribute to the form because this will contains the values you want to edit
+* Create a route to get the form. Here we will find the post by ID and pass this post to the template to edit
+
+## Creating a route, find the post and pass it to the template
+
+```javascript
+
+ <form action="/posts/update/<%=post._id%>?_method=PUT" method="POST">
+                <div class="form-group">
+                    <input class="form-control" type="text" name="title" value= '<%=post.title%>''>
+                </div>
+            
+                <div class="form-group">
+                    <input class="form-control" type="text" name="description" value="<%=post.description%>">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-lg btn-primary btn-block">Submit!</button>
+                </div>
+    </form>
+```
+
+## Create a route and pass the post to this template
+
+### Get the edit form
+```javascript
+
+//1. Create the edit form
+
+//2. Get the edit form and pass the post you want to edit to this form
+
+router.get('/posts/update/:id/new', (req, res) => {
+    //Find the post and pass it to this template
+    Post.findById(req.params.id, (err, foundPost) => {
+        if(err){
+            console.log(err)
+        }else {
+            res.render('posts/editPost.ejs', {post: foundPost})
+        }
+    })
+});
+
+```
+
+## Update Post logic
+
+```javascript
+router.put('/posts/update/:id', (req, res) => {
+
+     //find the post you want to update and then retrieve the data from the form you want to update. Because of that we will build the data coming from the edit form and pass it as a second arguemnt to findByIdAndUpdate,
+
+           let postToBeUpdate = {
+        title: req.body.title,
+        description: req.body.description
+    };
+    //Find the post you want to update
+      Post.findByIdAndUpdate(req.params.id, postToBeUpdate, (err, updatedPost) => {
+          if(err){
+              console.log(err)
+          }else {
+            //res.send(updatedPost);
+            res.redirect(`/posts/${updatedPost.id}`)
+          }
+      })
+})
+```
+
+
