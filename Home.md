@@ -474,4 +474,251 @@ app.get('/users/:id', (req, res) => {
 })
 ```
 
-# Creating Post with Comments using real-life application- use dev-blog-v8 repo for reference
+# Creating Post with Comments using real-life application- use dev-blog-v8 repo for reference.
+
+## Steps:
+
+* Embed the comments into post model using a reference metho like so
+* Create a post route. Before that, you need a route to get the form
+* Create the post logic.
+* After creating the posts then it's time to create the comment, because we can now determined which post we need to create a comment
+* We will create a route to display all the posts and there there will be a link to view more details about that post and there we can see another link to take use to the comment form
+* Create a route to get the comment route. This will involve a nested route because we have to visit a particular post page and there we can access the comment route and then we can make a post request to that post
+
+
+
+## Post model
+```javascript
+const mongoose = require('mongoose');
+
+const postSchema = new mongoose.Schema({
+    title: String,
+    description: String,
+    comments: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Comment'
+        }
+    ]
+});
+
+module.exports = mongoose.model('Post', postSchema);
+```
+
+## Comments model
+
+```javascript
+const mongoose  = require('mongoose');
+
+const commentSchema = new mongoose.Schema({
+    author: String, //This will refer to the authenticated user but now let's use a string
+    text: String
+});
+
+module.exports = mongoose.model('Comment', commentSchema);
+```
+
+## Creating a post route
+
+```javascript
+router.post('/posts', (req, res) => {
+     //Values from the form
+      const title = req.body.title;
+      const description = req.body.description;
+      //build the values as object
+      const newPost = {
+          title: title,
+          description: description
+      };
+
+      Post.create(newPost, (err, createdPost) => {
+          if(err){
+              console.log(err)
+          }else {
+              res.send(createdPost)
+          }
+      })
+})
+```
+
+## Fetch all the post
+
+```javascript
+//FETCHINF ALL POSTS
+router.get('/posts', (req, res) => {
+    Post.find({}, (err, allPosts) => {
+        if(err){
+            console.log(err)
+        }else{
+            res.render('posts/posts.ejs', {posts: allPosts})
+        }
+    })
+});
+```
+
+## Template to render all the post to the client
+
+```javascript
+<% include ../partials/header %> 
+
+<link rel="stylesheet" href="/css/createPostForm.css">
+
+<div>
+    <h1>All Posts.</h1>
+
+    <%posts.forEach((post) => {%>
+        <h2><%=post.title%></h2>
+        <p><%=post.description%></p>
+        <a href="/posts/<%=post.id%>"> Read more</a>
+   <% })%>
+
+</div>
+
+<% include ../partials/footer %> 
+```
+
+## Create a route to view more details about a single post
+
+```javascript
+//Show more details about a post Without comment
+
+
+router.get('/posts/:id', (req, res) => {
+    Post.findById(req.params.id, (err, foundpost) => {
+        if(err){
+            console.log(err)
+        }else {
+            res.render('posts/show.ejs', {post: foundpost})
+        }
+    })
+});
+```
+
+***
+
+
+
+# Creating a comment and attach to it's post
+
+* Before that we have to visit the details page of the post we want to create a comment and there we can click on a link and it will take us to create a comment form
+
+```javascript
+<% include ../partials/header %> 
+
+
+<link rel="stylesheet" href="/css/createPostForm.css">
+
+<div>
+    <h1>A Post</h1>
+   
+    <h2><%=post.title%></h2>
+    <p><%=post.description%></p>   
+   <h3>Comments</h3>
+    <p><a class="btn btn-success" href="/posts/<%=post.id%>/comments/new">Add Comment</a></p>
+    <%post.comments.forEach((post) => {%>
+        <h5><%=post.author%></h5>
+         <p><%=post.text%></p>
+    <% })%>
+</div>
+
+<div>
+   
+</div>
+<% include ../partials/footer %> 
+
+```
+## Get the create comment form route
+
+```javascript
+//1.GET the  comment form
+router.get('/posts/:id/comments/new', (req, res) => {
+    //We have to pass a single  post whose id is the url to this template so that we can get dynamuc access to individual post id
+    Post.findById(req.params.id, (err, foundPost) => {
+     
+        if(err){
+            console.log(err)
+        }else {
+            res.render('comments/createComment.ejs', {post: foundPost})
+        }
+    })
+   
+});
+
+```
+
+## Create the comment and attach to the post Logic
+
+```javascript
+//COMMENT LOGIC
+router.post('/posts/:id/comments', (req, res) => {
+    //Values from the form
+      const author = req.body.author;
+      const text = req.body.text;
+      //build the values as object
+      const newComment = {
+          author: author,
+          text: text
+      } 
+     //Create the comment and save it
+     Comment.create(newComment, (err, cretedComment) => {
+      //At this point the comment has been created and save
+      //So next we have to take this comment and find the post in the url and attach this comment to it and resave the post
+         if(err){
+             console.log(err)
+         }else {
+            Post.findById(req.params.id, (err, foundPost) => {
+                
+                if(err){
+                    console.log(err)
+                }else {
+                    foundPost.comments.push(cretedComment);
+                    //Resave the post so that the comment can be assigned to it
+                    foundPost.save();
+                  
+                    //Redirect to the post
+                    res.redirect(`/posts/${foundPost.id}`)
+                }
+            })
+         }
+     }) 
+    })
+```
+
+## Create a route to fetch a post with it's comments
+
+```javascript
+//Remember that at this point there is a comment created for this so we have to populate this comment and display it
+
+router.get('/posts/:id', (req, res) => {
+    Post.findById(req.params.id).populate('comments').exec((err, postWithComments) => {
+        if(err){
+            console.log(err)
+        }else{
+            
+            res.render('posts/show.ejs', {post: postWithComments})
+        }
+    })
+});
+
+```
+
+## Displaying a post with comments to the client
+
+```javascript
+//Remember that at this point there is a comment created for this so we have to populate this comment and display it
+
+router.get('/posts/:id', (req, res) => {
+    Post.findById(req.params.id).populate('comments').exec((err, postWithComments) => {
+        if(err){
+            console.log(err)
+        }else{
+            
+            res.render('posts/show.ejs', {post: postWithComments})
+        }
+    })
+});
+
+```
+
+
+
