@@ -1044,3 +1044,49 @@ middlewareObj.isLogin = (req, res, next) => {
 module.exports = middlewareObj
 ```
 * We are pushing a method to this object and export it to make available to any routes
+
+## Requiring and using the middleware
+
+```javascript
+const express = require('express');
+const Post = require('../models/Post');
+const router = express.Router();
+const middleware = require('../middleware/index');
+
+
+
+//CREATE POST
+
+//1.GET the form
+router.get('/posts/new', middleware.isLogin, (req, res) => {
+    console.log('AUTH USER', req.user)
+    res.render('posts/createPost')
+})
+
+
+
+
+
+// CREATING POST LOGIC WITHOUT A USER
+
+router.post('/posts', middleware.isLogin, (req, res) => {
+     //Values from the form
+      const title = req.body.title;
+      const description = req.body.description;
+      //build the values as object
+      const newPost = {
+          title: title,
+          description: description
+      };
+
+      Post.create(newPost, (err, createdPost) => {
+          if(err){
+              console.log(err)
+          }else {
+              res.redirect('/posts');
+          }
+      })
+})
+
+
+```
