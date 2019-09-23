@@ -1048,14 +1048,8 @@ module.exports = middlewareObj
 ## Requiring and using the middleware
 
 ```javascript
-const express = require('express');
-const Post = require('../models/Post');
-const router = express.Router();
+
 const middleware = require('../middleware/index');
-
-
-
-//CREATE POST
 
 //1.GET the form
 router.get('/posts/new', middleware.isLogin, (req, res) => {
@@ -1063,30 +1057,9 @@ router.get('/posts/new', middleware.isLogin, (req, res) => {
     res.render('posts/createPost')
 })
 
-
-
-
-
-// CREATING POST LOGIC WITHOUT A USER
-
-router.post('/posts', middleware.isLogin, (req, res) => {
-     //Values from the form
-      const title = req.body.title;
-      const description = req.body.description;
-      //build the values as object
-      const newPost = {
-          title: title,
-          description: description
-      };
-
-      Post.create(newPost, (err, createdPost) => {
-          if(err){
-              console.log(err)
-          }else {
-              res.redirect('/posts');
-          }
-      })
-})
-
-
 ```
+
+# app.use()
+
+* This Mounts a  middleware function or functions at the specified path: the middleware function is executed when the base of the requested path matches path.
+* This means in the ```app.use('/posts', middleware function)``` any route that matches  the one in the ```app.use()``` that middleware function will run before the route get mounted. If you don't specify a route in the  ```app.use()``` it means it will match any route
