@@ -1102,3 +1102,29 @@ app.use(function (req, res, next) {
 ```
 * This means in any of our templates we can display the user as ```authUser``` which holds ```req.user```
 
+## Passing the authenticated to the templates
+
+* Since we have passed ```authUser = req.user``` to ```res.locals``` we can access the login user as ```authUser```
+
+## Hiding navLink if a user is authenticated or not
+
+* Here we will do conditional rendering
+
+```javascript
+
+ <% if(!authUser){%>
+    <ul>
+        <li><a href="/posts/new"> Create Post</a></li>
+        <li><a href="/posts/"> All Posts</a></li>
+        <li><a href="/users/register/new"> Register</a></li>
+        <li><a href="/users/login/new"> Login</a></li>
+    </ul>
+ <%}else {%>
+    <ul>
+        <li><a href="/posts/new"> Create Post</a></li>
+        <li><a href="/posts/"> All Posts</a></li>
+        <li><a href="/users/register/new"> Register</a></li>
+        <li><a href="/users/logout"> Logout</a></li>
+    </ul>
+ <%}%>
+```
