@@ -846,7 +846,8 @@ router.put('/posts/update/:id', (req, res) => {
 # Authentication
 
 * This is where we will protect certain route from unauthenticated users
-* We will use passport-local-mongoose
+* We will use passport-local-mongoose.
+* When a user get registered
 
 ## Installation and configuration
 
@@ -1014,4 +1015,32 @@ router.get('/users/login/new', (req, res) => {
 
 ```
 
+# Protecting Routes using Middleware
 
+* When a user get registered and login successfully, passport has given us a function to determine if a user has authenticated or not
+```javascript
+req.isAuthenticated()
+```
+*   ```app.use()``` is a channel to execute any middleware before rendering the actual routes
+* When a user is registered and login successfully, then that user can found at any route as object  ```req.user```
+
+
+# Creating middleware to protect routes
+
+* Create a middleware folder and code this
+
+```javascript
+const middlewareObj = {}
+
+middlewareObj.isLogin = (req, res, next) => {
+    if(req.isAuthenticated()){
+        return next()
+    }else {
+        res.redirect('/users/login/new')
+    }
+    
+}
+
+module.exports = middlewareObj
+```
+* We are pushing a method to this object and export it to make available to any routes
