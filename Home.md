@@ -110,7 +110,7 @@ app.post('/posts', (req, res) => {
 
 ```
 
-# Database Association
+# Database Association - Use dev-blog-v6, v7 repo
 
 This is the process of linking models/entities together, for example users and Posts.
 Types of association
@@ -843,7 +843,7 @@ router.put('/posts/update/:id', (req, res) => {
 })
 ```
 
-# Authentication
+# Authentication - Use dev-blog-v12
 
 * This is where we will protect certain route from unauthenticated users
 * We will use passport-local-mongoose.
