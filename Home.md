@@ -1129,7 +1129,7 @@ app.use(function (req, res, next) {
  <%}%>
 ```
 
-# Authorisation
+# Authorisation - Use dev-blog-v15 repo
 
 * This is different from Authentication. Authorization is giving a previllage to delete a post he/she owns, this means a post created by someone cannot be deleted by any other person
 
