@@ -1128,3 +1128,10 @@ app.use(function (req, res, next) {
     </ul>
  <%}%>
 ```
+
+# Authorisation
+
+* This is different from Authentication. Authorization is giving a previllage to delete a post he/she owns, this means a post created by someone cannot be deleted by any other person
+
+* To do this we will create a field in the post/comment model to save the user's detail and attach it to the comment he/she is creating, then when a user login we will compare the user's details attached to the post/comment and compare it to the current login user if they or not, if it matches then we will authorize the user to edit/delete/delete the post
+
