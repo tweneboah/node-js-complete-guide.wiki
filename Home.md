@@ -1204,3 +1204,5 @@ router.post('/posts/:id/comments', (req, res) => {
     })
 
 ```
+
+# Preventing a user to edit/delete 
