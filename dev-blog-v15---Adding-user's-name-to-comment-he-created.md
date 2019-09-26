@@ -12,6 +12,33 @@
 
 ## Modifying the comment model to save the login user's detail
 
+## OPTION 1 : Saving the id of the logged in user id into our database as a string
+
+```js
+//This is the logged in user infor we want to save into our database
+ author: {
+      id: String,
+      username: String
+    }
+```
+* This option is good for small applications but ideally this idea is not recommended instead we will save the id of the user as a mongoDB object id
+
+
+## OPTION 2 : Saving the id of the logged in user id into our database as mongoDB ObjectID
+
+* This is the most recommended method
+```js
+    author: {
+      id: {
+         type: mongoose.Schema.Types.ObjectId,
+         ref: 'User'
+      },
+      username: String
+    }
+```
+
+## Option 1 Complete code
+
 ```javascript
 const mongoose  = require('mongoose');
 
@@ -27,6 +54,26 @@ const commentSchema = new mongoose.Schema({
 module.exports = mongoose.model('Comment', commentSchema);
 ```
 
+## Option 2: Complete code
+
+```js
+const mongoose  = require('mongoose');
+
+const commentSchema = new mongoose.Schema({
+    //We will save the user who has logged in username and id to this comment
+    author: {
+      id: {
+         type: mongoose.Schema.Types.ObjectId,
+         ref: 'User'
+      },
+      username: String
+    },
+    
+    text: String
+});
+
+module.exports = mongoose.model('Comment', commentSchema);
+```
 ## Route for saving the user's login details to the comment he/she is creating
 
 ```javascript
