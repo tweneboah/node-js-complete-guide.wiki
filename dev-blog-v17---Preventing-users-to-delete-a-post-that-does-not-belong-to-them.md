@@ -21,7 +21,7 @@
 
 ## Comparing the the id on the post/comment and the id of the current logged in user if it matches
 
-* You may think we can do something like this, but this will gives you null because the user's id we saved in mongodb are of type object whilst the id of the currnent logged in user is a string so this will always gives a false
+* You may think we can do something like this, but this will always gives you false because the user's id we saved in mongodb are of type object whilst the id of the currnent logged in user from passport is a string so this will always gives a false
 
 ```javascript
 if(foundPost.author.id === req.user.id){
@@ -29,8 +29,14 @@ if(foundPost.author.id === req.user.id){
 }
 
 ```
-* To avoid this mongoose has given us an API
+* To avoid this mongoose has given us an API called ```equals()```
 
 ```javascript
-
+if(foundPost.author.id.equals(req.user.id)){
+     //If authenticated, does this user owns this post?
+       res.render('posts/editPost.ejs', {post: foundPost})
+        }else {
+            //If no return him back from where he is coming from
+                    res.send(`<h1>This post does not belong to you</h1>`)
+       }
 ```
