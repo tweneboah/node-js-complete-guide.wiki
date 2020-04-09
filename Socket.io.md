@@ -457,3 +457,112 @@ socket.on("SendingBackReceivedMessage", (message) => {
 });
 
 ```
+
+# Getting current connected user -Backend
+
+```js
+const path = require("path");
+const http = require("http");
+const express = require("express");
+const socketio = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+
+const io = socketio(server); //It expect to pass in raw http server from node other than express
+
+const port = process.env.PORT || 3000;
+const publicDirectoryPath = path.join(__dirname, "../public");
+
+app.use(express.static(publicDirectoryPath));
+
+io.on("connection", (socket) => {
+  console.log("New User just joined");
+  //send message
+  socket.emit("message", "Welcome Buddy");
+  //receive message
+
+  //Broadcasting
+  //This send message to all connected user except the current user
+
+  //When a user joins
+  socket.broadcast.emit("broadCastMessage", "A new user has joined");
+
+  //When a user leaves
+  socket.on("disconnect", () => {
+    io.emit("logoutMessage", "A user has left");
+  });
+
+  socket.on("sendMessage", (message) => {
+    console.log(message);
+    //send back the message to all users
+    io.emit("SendingBackReceivedMessage", message);
+  });
+
+  //Receiving user geolocation
+  socket.on("sendLocation", (location) => {
+    console.log(location);
+    //Send back the location to all users
+    io.emit("locationShared", location);
+  });
+});
+
+server.listen(port, () => {
+  console.log(`Server is up on port ${port}!`);
+});
+
+```
+
+# Getting current connected user - Client
+
+```js
+
+const socket = io();
+
+//Receiving the welcome message
+socket.on("message", (message) => {
+  console.log(message);
+});
+
+document.querySelector("#message-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const message = e.target.elements.message.value;
+
+  socket.emit("sendMessage", message);
+});
+
+//Receiving a broadcast message when a user joins
+socket.on("broadCastMessage", (message) => {
+  console.log(message);
+});
+
+//Receiving message when a user logout
+socket.on("logoutMessage", (message) => {
+  console.log(message);
+});
+//Receiving the message sent to the server
+socket.on("SendingBackReceivedMessage", (message) => {
+  console.log(message);
+});
+
+//GET LOCATION
+document.querySelector("#send-location").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    return alert("Geolocation is not supported by your browser.");
+  }
+
+  navigator.geolocation.getCurrentPosition((position) => {
+    socket.emit("sendLocation", {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+    });
+  });
+});
+
+//Receiving users location
+socket.on("locationShared", (location) => {
+  console.log("This is my location", location);
+});
+
+```
