@@ -458,7 +458,7 @@ socket.on("SendingBackReceivedMessage", (message) => {
 
 ```
 
-# Getting current connected user -Backend
+# Getting current connected user Location -Backend
 
 ```js
 const path = require("path");
@@ -500,10 +500,12 @@ io.on("connection", (socket) => {
   });
 
   //Receiving user geolocation
-  socket.on("sendLocation", (location) => {
-    console.log(location);
+  socket.on("sendLocation", (coords) => {
     //Send back the location to all users
-    io.emit("locationShared", location);
+    io.emit(
+      "locationShared",
+      `https://google.com/maps?q=${coords.latitude},${coords.longitude}`
+    );
   });
 });
 
@@ -511,9 +513,10 @@ server.listen(port, () => {
   console.log(`Server is up on port ${port}!`);
 });
 
+
 ```
 
-# Getting current connected user - Client
+# Getting currently connected user Location - Client
 
 ```js
 
