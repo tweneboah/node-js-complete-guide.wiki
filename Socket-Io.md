@@ -107,3 +107,48 @@ server.listen(port, () => {
 
 * Since we load the socket io file first our chat.js file has some functions from the socket io so in our 
 file we connect the client to webosocket like this **io()**
+
+## Determing if actually the client side is connected to our sever from the backend
+
+* To achieve this in our backend sever code this
+
+```js
+io.on("connection", () => {
+  console.log("New websocket ");
+});
+
+```
+* It takes 2 argument thus event type and our code to run
+
+```js
+const path = require("path");
+const http = require("http");
+const express = require("express");
+const socketio = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+
+const io = socketio(server); //It expect to pass in raw http server from node other than express
+
+const port = process.env.PORT || 3000;
+const publicDirectoryPath = path.join(__dirname, "../public");
+
+app.use(express.static(publicDirectoryPath));
+
+//Remember this is backend server
+
+io.on("connection", () => {
+  console.log("New websocket ");
+});
+
+server.listen(port, () => {
+  console.log(`Server is up on port ${port}!`);
+});
+
+```
+
+# Sockek.io Events
+----------------------
+## How to transfer data from server to client
+
