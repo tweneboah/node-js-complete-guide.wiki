@@ -305,3 +305,68 @@ socket.on("greatUpdate", (update) => {
   console.log("YEAH UPDATE FROM THE SERVER", update);
 });
 ```
+
+# DEMO APP: Complete chat simple app
+
+#. Server Code
+
+```js
+const path = require("path");
+const http = require("http");
+const express = require("express");
+const socketio = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+
+const io = socketio(server); //It expect to pass in raw http server from node other than express
+
+const port = process.env.PORT || 3000;
+const publicDirectoryPath = path.join(__dirname, "../public");
+
+app.use(express.static(publicDirectoryPath));
+
+io.on("connection", (socket) => {
+  console.log("New User just joined");
+  //send message
+  socket.emit("message", "Welcome Buddy");
+  //receive message
+  socket.on("sendMessage", (message) => {
+    console.log(message);
+    //send back the message to all users
+    io.emit("SendingBackReceivedMessage", message);
+  });
+});
+
+server.listen(port, () => {
+  console.log(`Server is up on port ${port}!`);
+});
+
+```
+
+#2. Client code
+
+```js
+
+const socket = io();
+
+//Receiving the welcome message
+socket.on("message", (message) => {
+  console.log(message);
+});
+
+document.querySelector("#message-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const message = e.target.elements.message.value;
+
+  socket.emit("sendMessage", message);
+});
+
+//Receiving the message sent to the server
+socket.on("SendingBackReceivedMessage", (message) => {
+  console.log(message);
+});
+
+```
+
