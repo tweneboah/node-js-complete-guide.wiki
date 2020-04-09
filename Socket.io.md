@@ -308,7 +308,7 @@ socket.on("greatUpdate", (update) => {
 
 # DEMO APP: Complete chat simple app
 
-#. Server Code
+# . Server Code
 
 ```js
 const path = require("path");
@@ -344,7 +344,7 @@ server.listen(port, () => {
 
 ```
 
-#2. Client code
+# 2. Client code
 
 ```js
 
