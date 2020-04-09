@@ -201,7 +201,8 @@ socket.emit("countUpdated");
 ```js
 //Receiving event from server
 
-io(); //This is how we called the client server because of the clientside library we installed and this is a way of listening to an event from the server
+io(); //This is how we called the client-server because of
+// the clientside library we installed and this is a way of listening to an event from the server
 
 const socket = io();
 //The return value from this has namy functions we can emit data to the server
@@ -215,3 +216,28 @@ socket.on("countUpdated", () => {
 });
 ```
 * When we receive this event we can send any information to the user or send an event back to the server
+
+# Creating and sending an event with data from backend server to client
+
+* Our aim is to send a count value to the client
+
+```js
+let count = 0;
+io.on("connection", (socket) => {
+  console.log("New User has been connected ");
+  socket.emit("countUpdated", count);
+});
+
+```
+* We pass the value as a second argument to the emit function
+
+# Client receiving the event with the data from the backend server
+
+```js
+io();
+const socket = io();
+socket.on("countUpdated", (dataFromBackendEvent) => {
+  console.log("data from the server event", dataFromBackendEvent);
+  console.log("The count has updated"); // This will appear in our console
+});
+```
