@@ -217,7 +217,7 @@ socket.on("countUpdated", () => {
 ```
 * When we receive this event we can send any information to the user or send an event back to the server
 
-# Creating and sending an event with data from backend server to client
+# Creating and sending an event with data from the backend server to client
 
 * Our aim is to send a count value to the client
 
@@ -239,5 +239,69 @@ const socket = io();
 socket.on("countUpdated", (dataFromBackendEvent) => {
   console.log("data from the server event", dataFromBackendEvent);
   console.log("The count has updated"); // This will appear in our console
+});
+```
+
+# Client triggering event  to cause changes to the backend server for every connected user get the updated data at realtime
+
+# 1st : Create an event in the clientside
+
+* This event will fire at the backend server whenever this button is clicked
+* For this kind of event we won't send any data but the logic is that whenever this function get fired it
+ it will cause a data to change in our backend server base on our logic to change the data at the backend
+
+```js
+document.querySelector("#increment").addEventListener("click", () => {
+  console.log("click");
+  socket.emit("increment");
+});
+
+```
+
+# 2nd: Backend server receiving the event
+
+```js
+io.on("connection", (socket) => {
+  console.log("New User has been connected ");
+
+  socket.on("increment", () => {
+    count = count + 1; 
+  });
+});
+
+``` 
+* The above code simply means that when the button is clicked in our clientside we should update the count
+* At this stage are not we are not sending back the updated data to the client so let's do that
+
+# 3rd: Sending back the updated data to the client
+
+```js
+io.on("connection", (socket) => {
+  socket.on("increment", () => {
+    count = count + 1;
+    //Send back the update to display
+    io.emit("greatUpdate", count);
+  });
+  console.log("counted", count);
+});
+```
+* You could see that we use 
+```js
+io.emit("greatUpdate", count);
+``
+instead of 
+```js
+socket.emit("greatUpdate", count);
+```
+
+* The difference is that when use **socket.emit("greatUpdate", count);** the other connected user won't get the update at realtime because socket means the current connected user
+
+* To update all connected user use **io.emit("greatUpdate", count);**
+
+# 4th: Client receiving the updated data
+
+```js
+socket.on("greatUpdate", (update) => {
+  console.log("YEAH UPDATE FROM THE SERVER", update);
 });
 ```
