@@ -569,3 +569,46 @@ socket.on("locationShared", (location) => {
 });
 
 ```
+
+
+# Event Acknowledgement
+
+* This is when a user get notified when his message was delivered to server successfully
+
+* In our use case it's a client sending message and the server will send a message back to the user that
+ the message was delivered successfully
+* So what we will do is we will pass the third argument to emit event as a callback function
+
+* You can also use this function for validation example avoid bad words
+## Client code
+
+```js
+document.querySelector("#message-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const message = e.target.elements.message.value;
+
+  //We want to get notified by our server that our message was delivered successfully
+  // so we will pass a function as a second arg
+  socket.emit("sendMessage", message, () => {
+    console.log("The message was delivered");
+  });
+});
+
+```
+
+
+
+## Backend
+
+```js
+  //Since we pass acknowledgement function to this event from the client which is a function so we will receive it here and call it
+  socket.on("sendMessage", (message, callbackForAcknowledgement) => {
+    console.log(message);
+    //send back the message to all users
+    io.emit("SendingBackReceivedMessage", message);
+
+    callbackForAcknowledgement();
+  });
+
+```
