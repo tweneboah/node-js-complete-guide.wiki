@@ -106,11 +106,11 @@ server.listen(port, () => {
 ```
 
 * Since we load the socket io file first our chat.js file has some functions from the socket io so in our 
-file we connect the client to webosocket like this **io()**
+the file we connect the client to WebSocket like this **io()**
 
-## Determing if actually the client side is connected to our sever from the backend
+## Determining if actually the client-side is connected to our server from the backend
 
-* To achieve this in our backend sever code this
+* To achieve this in our backend server code this
 
 ```js
 io.on("connection", () => {
@@ -118,7 +118,7 @@ io.on("connection", () => {
 });
 
 ```
-* It takes 2 argument thus event type and our code to run
+* It takes 2 arguments thus event type and our code to run
 
 ```js
 const path = require("path");
@@ -136,7 +136,7 @@ const publicDirectoryPath = path.join(__dirname, "../public");
 
 app.use(express.static(publicDirectoryPath));
 
-//Remember this is backend server
+//Remember this is a backend server
 
 io.on("connection", () => {
   console.log("New websocket ");
@@ -148,7 +148,70 @@ server.listen(port, () => {
 
 ```
 
-# Sockek.io Events
-----------------------
-## How to transfer data from server to client
+# How Socket.io works
+=====================
+* We have two servers
+1. The clientside
+2. Backend
 
+## 1.  Connect socket.io to listen for a new connection on the backend server.
+
+```js
+io.on("connection", (socket) => {
+  console.log("New User has been connected ");
+  //Send data back to the client
+  //This accept an event, but we will create our own event and pass in the name
+  socket.emit("countUpdated");
+});
+
+```
+* The purpose of this function, it will run as soon as there is a new connection. If we have 1000 connections it will run 1000 times
+
+* This function takes 2 arguments
+i. Event type thus 'connection'
+ii. an argument thus 'socket' and this represent the information of the newly connected user
+
+## 2. Configure the clientside server to receive events from the backend
+* Because we load the clientside library we have access to the function to run as **io()** , this is how we connect the clientside.
+
+# Creating and Receiving events and data from client to server and server to client
+
+## Creating event from the server
+
+```js
+io.on("connection", (socket) => {
+  console.log("New User has been connected ");
+
+  //Send data back to the client
+  //This accept an event, but we will create our own event and pass in the name
+  socket.emit("countUpdated");
+});
+
+```
+* The second arguments gives us access to a lot of functions we can communicate back to the connected user
+## Creating custom event
+
+* The name of the event can be anything
+
+```js
+socket.emit("countUpdated");
+```
+# Client receiving the event
+
+```js
+//Receiving event from server
+
+io(); //This is how we called the client server because of the clientside library we installed and this is a way of listening to an event from the server
+
+const socket = io();
+//The return value from this has namy functions we can emit data to the server
+
+//RECEIVE THE EVENT FROM THE SERVER
+
+//It takes the event we described in our server
+
+socket.on("countUpdated", () => {
+  console.log("The count has updated"); // This will appear in our console
+});
+```
+* When we receive this event we can send any information to the user or send an event back to the server
